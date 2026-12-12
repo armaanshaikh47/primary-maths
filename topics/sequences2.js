@@ -20,7 +20,7 @@
       return M.q({ text: `What comes next? ${seq.join(', ')}, …`, ans: a * r ** 4, ph: '48', hint: 'Is it adding the same each time, or multiplying?', wrong: [[seq[3] + (seq[3] - seq[2]), `The gaps are not the same, so it is not adding. Each term is × ${r}.`]],
         steps: [`Each term × ${r}`, `${seq[3]} × ${r} = ${a * r ** 4}`] }); }
   ];
-  TOPICS.push({ id: 'sequences2', title: 'Sequences 2: nth term', emoji: '🔢', blurb: 'Find and use the nth term, test if a number is in a sequence, growing patterns.', gens,
+  TOPICS.push({ id: 'sequences2', title: 'Sequences 2: nth term', emoji: '🪜', blurb: 'Find and use the nth term, test if a number is in a sequence, growing patterns.', gens,
     learn: [
       { h: 'Position and term', html: `<p>Each term has a position n. The <b>nth term</b> is a rule that gives any term from its position.</p><table class="tbl"><tr><th>n</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>term</th><td>5</td><td>8</td><td>11</td><td>14</td></tr></table>` },
       { h: 'Finding the nth term', html: `<ol class="steps"><li>Find the difference: +3 → <b>3n</b>.</li><li>Write the 3 times table: 3, 6, 9, 12.</li><li>Compare: sequence is 2 more → <b>3n + 2</b>.</li></ol>${dots(3, 2)}<p>Yellow dots stay the same (+2). Purple dots grow by 3 each time (3n).</p>` },

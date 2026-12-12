@@ -34,7 +34,7 @@
       return M.q({ text: `${M.name()} buys ${a} packs of ${it}, each with the same number of cards, plus ${b} loose ones. That is ${a * x + b} altogether. How many are in each pack? (Use an equation.)`, ans: x, ph: '8', hint: `Let p = cards in a pack. ${a}p + ${b} = ${a * x + b}.`,
         steps: [`${a}p + ${b} = ${a * x + b}`, `${a}p = ${a * x}`, `p = ${x}`] }); }
   ];
-  TOPICS.push({ id: 'eqineq', title: 'Equations & inequalities', emoji: '⚖️', blurb: 'Two-step equations, x on both sides, brackets, inequalities on a number line.', gens,
+  TOPICS.push({ id: 'eqineq', title: 'Equations & inequalities', emoji: '🎚️', blurb: 'Two-step equations, x on both sides, brackets, inequalities on a number line.', gens,
     learn: [
       { h: 'Keep it balanced', html: `<p>An equation is a balance. Whatever you do to one side, do to the other.</p>${balance('3x + 5', '20')}<div class="ex">3x + 5 = 20<br>− 5: 3x = 15<br>÷ 3: <b>x = 5</b></div>` },
       { h: 'x on both sides', html: `<div class="ex">5x + 2 = 2x + 14<br>− 2x: 3x + 2 = 14<br>− 2: 3x = 12 → <b>x = 4</b></div><p>Move the smaller x term so you keep x positive.</p>` },

@@ -26,7 +26,7 @@
         wrong: [[k * a / b, 'You multiplied by the fraction. Dividing by a fraction less than 1 makes the answer BIGGER.']],
         steps: [`${k} ÷ ${M.fr(a, b)} = ${k} × ${M.fr(b, a)}`, `= ${M.fr(k * b, a)}`, `= ${r[1] === 1 ? r[0] : M.fr(r[0], r[1])}`] }); }
   ];
-  TOPICS.push({ id: 'fractions2', title: 'Fractions 2: × and ÷', emoji: '🍕', blurb: 'Multiply and divide fractions and mixed numbers.', gens,
+  TOPICS.push({ id: 'fractions2', title: 'Fractions 2: × and ÷', emoji: '🥧', blurb: 'Multiply and divide fractions and mixed numbers.', gens,
     learn: [
       { h: 'Multiplying fractions', html: `<p>Multiply the tops, multiply the bottoms.</p><div class="ex">${M.fr(2, 3)} × ${M.fr(3, 4)} = ${M.fr(6, 12)} = <b>${M.fr(1, 2)}</b></div>${area(2, 3, 3, 4)}<p>The purple part is ${M.fr(2, 3)} of ${M.fr(3, 4)}: 6 out of 12 squares.</p>` },
       { h: 'Dividing: Keep, Change, Flip', html: `<ol class="steps"><li><b>Keep</b> the first fraction.</li><li><b>Change</b> ÷ to ×.</li><li><b>Flip</b> the second fraction.</li></ol><div class="ex">${M.fr(3, 4)} ÷ ${M.fr(1, 2)} = ${M.fr(3, 4)} × ${M.fr(2, 1)} = ${M.fr(6, 4)} = <b>1 ${M.fr(1, 2)}</b></div><p class="tip">Dividing by a fraction smaller than 1 gives a BIGGER answer. "How many halves in 3?" → 6.</p>` },

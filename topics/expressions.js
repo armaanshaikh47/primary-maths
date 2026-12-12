@@ -33,7 +33,7 @@
         wrong: [[Number(`${a}${Math.abs(x)}`) * Math.sign(x) + b, `${a}x means ${a} × x, not the digits ${a} and ${x} side by side.`]],
         steps: [`${a} × ${x < 0 ? '(' + x + ')' : x} = ${a * x}`, `${a * x} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${v}`] }); }
   ];
-  TOPICS.push({ id: 'expressions', title: 'Algebraic expressions', emoji: '🔤', blurb: 'Collect like terms, expand brackets, write and substitute into expressions.', gens,
+  TOPICS.push({ id: 'expressions', title: 'Algebraic expressions', emoji: '✖️', blurb: 'Collect like terms, expand brackets, write and substitute into expressions.', gens,
     learn: [
       { h: 'Like terms', html: `<p>Terms with the <b>same letter</b> can be added. Think of x as a purple tile and numbers as yellow squares.</p>${tiles(3, 4)}<div class="ex">2x + 3 + x + 1 = <b>3x + 4</b></div><p class="tip">⚠️ 3x + 4 is NOT 7x. Different kinds of tiles can't be combined.</p>` },
       { h: 'Keep the sign with the term', html: `<div class="ex">5a + 2b − 3a + b<br>a terms: 5a − 3a = 2a, b terms: 2b + b = 3b<br>= <b>2a + 3b</b></div>` },
