@@ -67,17 +67,17 @@ M.q = function (spec) {
       if (p.kind === 'rem' && p.r >= s.div) return { ok: false, msg: `Your remainder (${p.r}) is bigger than or equal to ${s.div}. A remainder must always be smaller than the number you divide by, so ${s.div} could have gone in one more time.` };
       if (p.kind === 'rem' && Math.abs(p.q - a[0]) <= 2) return { ok: false, msg: 'Close! One of your division steps is slightly off. Check each digit and what you carried.' };
       if (p.kind !== 'rem') return { ok: false, msg: 'Remember to give the remainder too, like ' + 'a r b.' };
-      return { ok: false, msg: 'Not quite. Follow the steps below.' };
+      return { ok: false, msg: 'Not quite. Try again, or tap 💡 Hint for help.' };
     }
     if (s.type === 'ratio') {
       if (p.kind !== 'ratio') return { ok: false, msg: 'Write your answer as a ratio with a colon, like 2:3.' };
       if (M.eq(p.a, a[0]) && M.eq(p.b, a[1])) return { ok: true };
       if (M.eq(p.a, a[1]) && M.eq(p.b, a[0])) return { ok: false, msg: 'Your numbers are the right way round? Order matters in a ratio. Keep the same order as the question.' };
       if (M.eq(p.a * a[1], p.b * a[0])) return { ok: false, msg: `That ratio is equivalent, so you are on the right track! But it can be simplified further. Divide both sides by ${M.gcd(p.a, p.b)}.` };
-      return { ok: false, msg: 'Not quite. Follow the steps below.' };
+      return { ok: false, msg: 'Not quite. Try again, or tap 💡 Hint for help.' };
     }
     const want = Array.isArray(a) ? a[0] / a[1] : a;
-    if (!M.eq(p.value, want)) return { ok: false, msg: 'Not quite. Follow the steps below.' };
+    if (!M.eq(p.value, want)) return { ok: false, msg: 'Not quite. Try again, or tap 💡 Hint for help.' };
     if (s.type === 'num') return { ok: true };
     // fraction-type answers: right value, check form
     if (s.type === 'mixed' && p.kind === 'frac' && Math.abs(p.n) >= p.d) return { ok: false, msg: 'Right value! But the question asks for a mixed number (a whole number and a fraction), like 2 1/3.' };
