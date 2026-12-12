@@ -7,6 +7,13 @@
     ['Geometry 📐', ['angles', 'shapes', 'coordinates']],
     ['Data 📊', ['charts', 'averages']],
     ['Early algebra 🔤', ['sequences', 'equations']]];
+  const STAGES7 = [
+    ['Number 🔢', ['neg2', 'powers', 'factors2', 'rounding2', 'fractions2', 'percent2', 'ratio2']],
+    ['Algebra 🔤', ['expressions', 'eqineq', 'sequences2', 'graphs', 'rates']],
+    ['Geometry & measure 📐', ['anglerel', 'circles', 'area2', 'solids', 'transform2', 'scale']],
+    ['Statistics & probability 🎲', ['probability', 'data2']]];
+  const G7 = new Set(STAGES7.flatMap(s => s[1]));
+  const gradeOf = id => G7.has(id) ? 7 : 6;
   const KEY = 'pm-progress-v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = p => localStorage.setItem(KEY, JSON.stringify(p));
@@ -18,20 +25,29 @@
   const praise = () => M.pick(['Brilliant! 🎉', 'Correct! ⭐', 'Well done! 👏', 'Spot on! ✅', 'Great work! 💪']);
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 
-  function home() {
-    const total = TOPICS.reduce((n, t) => n + stars(t.id), 0), max = TOPICS.length * 3;
+  function home(grade = 6) {
+    const stagesG = grade === 7 ? STAGES7 : STAGES, mine = TOPICS.filter(t => gradeOf(t.id) === grade);
+    const total = mine.reduce((n, t) => n + stars(t.id), 0), max = Math.max(1, mine.length * 3);
     const belts = [[0, 'White', '#ffffff'], [.08, 'Yellow', '#ffe066'], [.2, 'Orange', '#ffb066'], [.35, 'Green', '#8fd694'], [.5, 'Blue', '#8fc8ff'], [.7, 'Purple', '#c9a7ff'], [.9, 'Black', '#3b2a4a']].map(([f, n, c]) => [Math.ceil(f * max), n, c]);
     const bi = belts.filter(b => total >= b[0]).length - 1, belt = belts[bi], nextB = belts[bi + 1];
-    app.innerHTML = `<h1>Hi, Ninja! Which skill shall we train today? 🥷</h1>
-      <div class="card belt"><span class="belt-swatch" style="background:${belt[2]}"></span><div><b>${belt[1]} Belt Ninja</b> · ${total} of ${max} stars${nextB ? ` · ${nextB[0] - total} more star${nextB[0] - total > 1 ? 's' : ''} to ${nextB[1]} Belt` : ' · Grand Master! 🏆'}<br><span class="muted">Best streak: 🔥 ${Fun.bestStreak()}. Every 5 in a row unlocks K-pop trivia! 🎤</span></div></div>
-      <p class="muted">Each topic has 3 stars: ① read the lesson, ② get 8 practice questions right, ③ score 5 or more out of 6 in the check.</p>
-      ${STAGES.map(([name, ids], si) => { const ts = ids.map(id => TOPICS.find(t => t.id === id)).filter(Boolean); if (!ts.length) return '';
+    app.innerHTML = `<nav class="grade-tabs"><a href="#/" class="${grade === 6 ? 'on' : ''}">Grade 6</a><a href="#/g7" class="${grade === 7 ? 'on' : ''}">Grade 7 🚀</a><a href="#/stickers">🌟 Stickers</a></nav>
+      <h1>${grade === 7 ? 'Level up, Ninja! Grade 7 training 🚀' : 'Hi, Ninja! Which skill shall we train today? 🥷'}</h1>
+      <div class="card belt"><span class="belt-swatch" style="background:${belt[2]}"></span><div><b>Grade ${grade}: ${belt[1]} Belt Ninja</b> · ${total} of ${max} stars${nextB ? ` · ${nextB[0] - total} more star${nextB[0] - total > 1 ? 's' : ''} to ${nextB[1]} Belt` : ' · Grand Master! 🏆'}<br><span class="muted">Best streak: 🔥 ${Fun.bestStreak()}. Every 5 in a row unlocks K-pop trivia! 🎤</span></div></div>
+      <p class="muted">Each topic has 3 stars: ① read the lesson, ② get 8 practice questions right, ③ score 5 or more out of 6 in the check. Get all 3 to earn the topic's sticker!</p>
+      ${stagesG.map(([name, ids], si) => { const ts = ids.map(id => TOPICS.find(t => t.id === id)).filter(Boolean); if (!ts.length) return '';
         return `<h2 class="stage">Stage ${si + 1}: ${name}</h2><div class="grid">${ts.map(t => `<a class="card" href="#/t/${t.id}/learn"><div class="emoji">${t.emoji}</div><h2>${t.title}</h2><p class="muted">${t.blurb}</p>${starHtml(stars(t.id))}</a>`).join('')}</div>`; }).join('')}
-      <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). Work through the stages in order, or jump to any topic.</p>`;
+      <p class="tip">${grade === 7 ? 'Matches Cambridge Lower Secondary Stage 7, Pearson Edexcel iLowerSecondary Year 7 and US Common Core Grade 7.' : 'Suits Grade 6 (India) / Year 6–7 (UK). Work through the stages in order, or jump to any topic.'}</p>`;
+  }
+
+  function stickers() {
+    const all = TOPICS.map(t => ({ t, got: stars(t.id) === 3 }));
+    app.innerHTML = `<nav class="grade-tabs"><a href="#/">Grade 6</a><a href="#/g7">Grade 7 🚀</a><a href="#/stickers" class="on">🌟 Stickers</a></nav><h1>My sticker book 🌟</h1>
+      <p class="muted">${all.filter(x => x.got).length} of ${all.length} stickers collected. Get 3 stars on a topic to unlock its sticker!</p>
+      <div class="stickers">${all.map(({ t, got }) => `<a href="#/t/${t.id}/learn" class="sticker ${got ? 'got' : ''}" title="${t.title}">${M.sticker(t.emoji, got)}<span>${t.title}</span></a>`).join('')}</div>`;
   }
 
   function topicShell(t, tab) {
-    return `<p><a href="#/">← All topics</a></p><h1>${t.emoji} ${t.title} ${starHtml(stars(t.id))}</h1>
+    return `<p><a href="${gradeOf(t.id) === 7 ? '#/g7' : '#/'}">← All Grade ${gradeOf(t.id)} topics</a></p>${t.banner ? `<div class="banner">${t.banner}</div>` : ''}<h1>${t.emoji} ${t.title} ${starHtml(stars(t.id))}</h1>
       <nav class="tabs">${[['learn', '📖 Learn'], ['practice', '✏️ Practice'], ['check', '✅ Check']].map(([k, l]) => `<a href="#/t/${t.id}/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</nav><div id="pane"></div>`;
   }
 
@@ -108,7 +124,7 @@
         setProg(t.id, { best: Math.max(prev ?? 0, score) }); Fun.finish(score, qs.length);
         pane.innerHTML = `<div class="card"><h2>You scored ${score} out of ${qs.length} ${score >= 5 ? '🏆' : ''}</h2><p>${score >= 5 ? 'Fantastic, you have mastered this topic!' : 'Look at the mistakes below to see how to fix them, then try again.'}</p></div>` +
           res.map((r, i) => `<div class="card"><p class="muted">Question ${i + 1}</p><div class="q">${r.q.text}</div><p>Your answer: <b>${esc(r.val)}</b> ${r.ok ? '✅' : '❌'}</p>${r.ok ? '' : `<div class="fb no">${r.r.msg}<p><b>How to do it:</b></p><ol class="steps">${r.q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>Answer: <b>${answerText(r.q)}</b></p></div>`}</div>`).join('') +
-          `<button id="again">Try a new check</button> <a class="btn" href="#/t/${t.id}/practice">More practice</a> <a class="btn" href="#/">All topics</a>`;
+          `<button id="again">Try a new check</button> <a class="btn" href="#/t/${t.id}/practice">More practice</a> <a class="btn" href="${gradeOf(t.id) === 7 ? '#/g7' : '#/'}">All topics</a>`;
         pane.querySelector('#again').addEventListener('click', () => check(t, pane)); window.scrollTo(0, 0); return;
       }
       askQ(pane, qs[res.length], `<p class="muted">Check question ${res.length + 1} of ${qs.length}. No hints here. Do your best!</p><div class="prog"><i style="width:${res.length / qs.length * 100}%"></i></div>`, 'check', (ok, r) => { res.push(r); next(); });
@@ -117,8 +133,10 @@
   }
 
   function route() {
-    const [, , id, tab] = location.hash.split('/'); const t = TOPICS.find(x => x.id === id);
-    if (!t) return home();
+    const [, a, id, tab] = location.hash.split('/'); const t = TOPICS.find(x => x.id === id);
+    if (a === 'g7') return home(7);
+    if (a === 'stickers') return stickers();
+    if (!t) return home(6);
     app.innerHTML = topicShell(t, tab || 'learn'); const pane = document.getElementById('pane');
     ({ learn, practice, check }[tab] || learn)(t, pane); app.focus();
   }

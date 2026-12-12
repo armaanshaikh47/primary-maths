@@ -69,3 +69,14 @@ main{padding-bottom:190px}
 @media(max-width:600px){.riddles-svg,.r-char{width:84px}.r-ctrl{right:88px}main{padding-bottom:150px}.r-bubble{max-width:200px;font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 h2.stage{margin:1.6rem 0 .6rem;padding:.3rem .9rem;background:linear-gradient(90deg,#ece4ff,transparent);border-radius:10px;font-size:1.2rem}
+.grade-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1rem}
+.grade-tabs a{padding:.55rem 1.2rem;border-radius:14px 14px 4px 4px;background:#fff;color:var(--blue);text-decoration:none;font-weight:700;box-shadow:0 2px 6px #0001}
+.grade-tabs a.on{background:linear-gradient(90deg,#8b6cd9,#d96ca8);color:#fff}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.8rem}
+.sticker{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.8rem;color:var(--muted);text-decoration:none;background:#fff;border-radius:14px;padding:.5rem}
+.sticker.got{color:var(--ink)}.sticker.got svg{animation:pop .4s}
+.banner{margin:-.3rem 0 .4rem}.banner svg{max-height:120px;width:100%}
+.hop-path{stroke-dashoffset:400;animation:draw 1.2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hop-frog{animation:pop .5s .9s both}
+rect.grow{transform-origin:left;animation:growx 1s ease-out}@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}

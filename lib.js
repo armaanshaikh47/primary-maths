@@ -49,6 +49,7 @@ window.TOPICS = [];
 M.q = function (spec) {
   const s = Object.assign({ type: 'num', simplest: true, wrong: [] }, spec);
   s.check = function (input) {
+    if (s.custom) return s.custom(String(input).trim());
     const p = M.parse(input), a = s.ans;
     if (s.type === 'text') {
       const norm = x => String(x).toLowerCase().replace(/[\s()]+/g, '').replace(/[−–]/g, '-').replace(/\./g, ':').replace(/^0(?=\d:)/, '');
@@ -121,3 +122,17 @@ M.grid = (pts, lo = 0, hi = 8, poly) => { const sc = 26, o = 30, n = hi - lo, X 
   if (poly) s += `<polygon points="${poly.map(([x, y]) => X(x) + ',' + Y(y)).join(' ')}" fill="#c9a7ff55" stroke="#7a52d1" stroke-width="2"/>`;
   pts.forEach(([x, y, l]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="#d96ca8"/><text x="${X(x) + 7}" y="${Y(y) - 7}" font-size="14" font-weight="700">${l}</text>`; });
   return s + '</svg>'; };
+
+// Sticker badge: star-burst with the topic emoji
+M.sticker = (emoji, got) => `<svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true"><defs><linearGradient id="sg${emoji.codePointAt(0)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${got ? '#ffd6ec' : '#eee'}"/><stop offset="1" stop-color="${got ? '#d9c7ff' : '#ddd'}"/></linearGradient></defs>
+  <polygon points="${Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 40 : 48, a = i * Math.PI / 12; return (50 + r * Math.cos(a)) + ',' + (50 + r * Math.sin(a)); }).join(' ')}" fill="url(#sg${emoji.codePointAt(0)})" stroke="${got ? '#b07ad9' : '#bbb'}" stroke-width="2"/>
+  <circle cx="50" cy="50" r="30" fill="#fff" opacity=".85"/><text x="50" y="62" font-size="32" text-anchor="middle" ${got ? '' : 'opacity=".25" filter="grayscale(1)"'}>${got ? emoji : '🔒'}</text></svg>`;
+// Animated number line with a hop from a to b
+M.hop = (a, b, lo = Math.min(a, b, 0) - 1, hi = Math.max(a, b, 0) + 1) => { const W = 520, st = W / (hi - lo), X = v => 20 + (v - lo) * st;
+  let s = `<svg viewBox="0 0 ${W + 40} 90" style="max-width:560px" role="img" aria-label="number line jump from ${a} to ${b}"><line x1="20" y1="60" x2="${W + 20}" y2="60" stroke="#334" stroke-width="2"/>`;
+  for (let v = lo; v <= hi; v++) s += `<line x1="${X(v)}" y1="54" x2="${X(v)}" y2="66" stroke="#334"/>${(hi - lo) <= 24 || v % 2 === 0 ? `<text x="${X(v)}" y="82" font-size="12" text-anchor="middle" ${v === 0 ? 'font-weight="700"' : ''}>${v}</text>` : ''}`;
+  const mid = (X(a) + X(b)) / 2, h = Math.min(50, Math.abs(X(b) - X(a)) / 2 + 10);
+  return s + `<path class="hop-path" d="M${X(a)} 56 Q${mid} ${56 - h * 1.6} ${X(b)} 56" fill="none" stroke="#d96ca8" stroke-width="3" stroke-dasharray="6 5"/><circle cx="${X(a)}" cy="60" r="6" fill="#7a52d1"/><text x="${X(b)}" y="52" font-size="20" text-anchor="middle" class="hop-frog">🐸</text></svg>`; };
+// Percentage bar: shows p% of a 100% bar (p may exceed 100)
+M.pbar = (p, label) => { const W = 400, w = Math.min(p, 200) / 100 * W / 2 * 1; const full = W / 2;
+  return `<svg viewBox="0 0 ${W + 20} 70" style="max-width:440px" role="img" aria-label="${p} percent bar"><rect x="10" y="10" width="${full}" height="28" fill="#fff" stroke="#334" stroke-width="2"/><rect class="grow" x="10" y="10" width="${w}" height="28" fill="${p > 100 ? '#ff9ecf' : '#7ad7c9'}" opacity=".85"/><rect x="10" y="10" width="${full}" height="28" fill="none" stroke="#334" stroke-width="2"/><text x="${10 + full}" y="56" font-size="12" text-anchor="middle">100%</text><text x="10" y="56" font-size="12">0</text><text x="${14 + w}" y="30" font-size="13" font-weight="700">${label || p + '%'}</text></svg>`; };
