@@ -1,0 +1,91 @@
+// Shared helpers for building questions and checking answers.
+const M = {
+  ri: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+  pick: arr => arr[Math.floor(Math.random() * arr.length)],
+  gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; },
+  lcm: (a, b) => a / M.gcd(a, b) * b,
+  round: (x, dp = 6) => Math.round(x * 10 ** dp) / 10 ** dp,
+  fmt: x => String(M.round(x)),
+  // Visual fraction a/b as HTML
+  fr: (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`,
+  mixed: (w, n, d) => (w ? w + ' ' : '') + M.fr(n, d),
+  simp: (n, d) => { const g = M.gcd(n, d); return [n / g, d / g]; },
+  frText: (n, d) => { [n, d] = M.simp(n, d); return d === 1 ? String(n) : `${n}/${d}`; },
+  mixedText: (n, d) => { [n, d] = M.simp(n, d); if (d === 1) return String(n); const w = Math.floor(n / d); return w ? `${w} ${n % d}/${d}` : `${n}/${d}`; },
+  money: () => M.pick([['£', 'pounds'], ['₹', 'rupees']]),
+  name: () => M.pick(['Aarav', 'Maya', 'Leo', 'Priya', 'Zara', 'Kabir', 'Ella', 'Rohan', 'Amira', 'Sam', 'Isha', 'Noah']),
+  // Parse what the child typed. Returns {kind, value, n, d, a, b, q, r, raw}
+  parse(s) {
+    const raw = String(s).trim().replace(/\s+/g, ' ').replace(/,/g, '');
+    let m;
+    if ((m = raw.match(/^(\d+) ?(?:r|rem|remainder) ?(\d+)$/i))) return { kind: 'rem', q: +m[1], r: +m[2], value: NaN, raw };
+    if ((m = raw.match(/^(\d+(?:\.\d+)?) ?: ?(\d+(?:\.\d+)?)$/))) return { kind: 'ratio', a: +m[1], b: +m[2], raw };
+    if ((m = raw.match(/^(-?\d+) (\d+)\/(\d+)$/))) { const w = +m[1], n = +m[2], d = +m[3]; return { kind: 'mixed', w, n: w * d + n, d, value: (w * d + n) / d, raw }; }
+    if ((m = raw.match(/^(-?\d+)\/(\d+)$/))) { const n = +m[1], d = +m[2]; return { kind: 'frac', n, d, value: n / d, raw }; }
+    if ((m = raw.replace(/^[£₹]/, '').match(/^-?(\d+\.?\d*|\.\d+)$/))) { const v = parseFloat(raw.replace(/^[£₹]/, '')); return { kind: 'num', value: v, raw }; }
+    return { kind: 'bad', raw };
+  },
+  eq: (a, b) => Math.abs(a - b) < 1e-9,
+  // Bar model: parts = [{n, label, color}], each part split into n boxes
+  bar(parts, unitLabel) {
+    const total = parts.reduce((s, p) => s + p.n, 0), W = 520, H = 46, w = W / total;
+    let x = 0, out = `<svg viewBox="0 0 ${W + 120} ${parts.length > 1 ? H + 30 : H + 10}" role="img" aria-label="bar model">`;
+    parts.forEach(p => {
+      for (let i = 0; i < p.n; i++) { out += `<rect x="${x + 2}" y="4" width="${w - 4}" height="${H - 8}" rx="6" fill="${p.color}" stroke="#334" stroke-width="1"/>`; if (unitLabel) out += `<text x="${x + w / 2}" y="${H / 2 + 6}" text-anchor="middle" font-size="15">${unitLabel}</text>`; x += w; }
+      if (p.label) out += `<text x="${x - (p.n * w) / 2}" y="${H + 20}" text-anchor="middle" font-size="15" font-weight="600">${p.label}</text>`;
+    });
+    return out + '</svg>';
+  },
+  // Fraction strip: d parts, n shaded
+  strip(n, d, color = '#7fb0ff') {
+    const W = 400, w = W / d; let s = `<svg viewBox="0 0 ${W + 4} 50" role="img" aria-label="${n} out of ${d} parts shaded">`;
+    for (let i = 0; i < d; i++) s += `<rect x="${i * w + 2}" y="2" width="${w}" height="44" fill="${i < n ? color : '#fff'}" stroke="#334" stroke-width="2"/>`;
+    return s + '</svg>';
+  }
+};
+window.TOPICS = [];
+
+// Build a question. spec: {text, hint, steps[], ans, type:'num'|'frac'|'mixed'|'rem'|'ratio'|'choice', choices, wrong:[[test,msg]], simplest, ph}
+M.q = function (spec) {
+  const s = Object.assign({ type: 'num', simplest: true, wrong: [] }, spec);
+  s.check = function (input) {
+    const p = M.parse(input), a = s.ans;
+    if (s.type === 'choice') {
+      const ok = String(input) === String(a);
+      return { ok, msg: ok ? '' : (s.wrong.find(w => w[0] === String(input)) || [, 'Not quite.'])[1] };
+    }
+    if (p.kind === 'bad') return { bad: true, msg: `I couldn't read that. Try typing it like: ${s.ph || 'a number'}` };
+    for (const [t, msg] of s.wrong) {
+      const hit = typeof t === 'function' ? t(p) : (p.value !== undefined && M.eq(p.value, t));
+      if (hit) return { ok: false, msg };
+    }
+    if (s.type === 'rem') {
+      if (p.kind === 'rem' && p.q === a[0] && p.r === a[1]) return { ok: true };
+      if (a[1] === 0 && p.kind === 'num' && M.eq(p.value, a[0])) return { ok: true };
+      if (p.kind === 'num' && M.eq(p.value, a[0] + a[1] / s.div)) return { ok: false, msg: 'That is the exact decimal answer, which is right in value! But this question wants a whole number and a remainder, like ' + a[0] + ' r ' + a[1] + '.' };
+      if (p.kind === 'rem' && p.r >= s.div) return { ok: false, msg: `Your remainder (${p.r}) is bigger than or equal to ${s.div}. A remainder must always be smaller than the number you divide by, so ${s.div} could have gone in one more time.` };
+      if (p.kind === 'rem' && Math.abs(p.q - a[0]) <= 2) return { ok: false, msg: 'Close! One of your division steps is slightly off. Check each digit and what you carried.' };
+      if (p.kind !== 'rem') return { ok: false, msg: 'Remember to give the remainder too, like ' + 'a r b.' };
+      return { ok: false, msg: 'Not quite. Follow the steps below.' };
+    }
+    if (s.type === 'ratio') {
+      if (p.kind !== 'ratio') return { ok: false, msg: 'Write your answer as a ratio with a colon, like 2:3.' };
+      if (M.eq(p.a, a[0]) && M.eq(p.b, a[1])) return { ok: true };
+      if (M.eq(p.a, a[1]) && M.eq(p.b, a[0])) return { ok: false, msg: 'Your numbers are the right way round? Order matters in a ratio. Keep the same order as the question.' };
+      if (M.eq(p.a * a[1], p.b * a[0])) return { ok: false, msg: `That ratio is equivalent, so you are on the right track! But it can be simplified further. Divide both sides by ${M.gcd(p.a, p.b)}.` };
+      return { ok: false, msg: 'Not quite. Follow the steps below.' };
+    }
+    const want = Array.isArray(a) ? a[0] / a[1] : a;
+    if (!M.eq(p.value, want)) return { ok: false, msg: 'Not quite. Follow the steps below.' };
+    if (s.type === 'num') return { ok: true };
+    // fraction-type answers: right value, check form
+    if (s.type === 'mixed' && p.kind === 'frac' && Math.abs(p.n) >= p.d) return { ok: false, msg: 'Right value! But the question asks for a mixed number (a whole number and a fraction), like 2 1/3.' };
+    if (s.type === 'frac' && s.improper && p.kind === 'mixed') return { ok: false, msg: 'Right value! But the question asks for an improper fraction (top bigger than bottom), like 7/3.' };
+    if (s.simplest && (p.kind === 'frac' || p.kind === 'mixed')) {
+      const fn = p.kind === 'mixed' ? p.n - p.w * p.d : p.n, g = M.gcd(fn, p.d);
+      if (g > 1) return { ok: false, msg: `Right value, well done! Now simplify it: both the top and bottom can be divided by ${g}.` };
+    }
+    return { ok: true };
+  };
+  return s;
+};
