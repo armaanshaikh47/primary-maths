@@ -1,0 +1,116 @@
+(() => {
+  const app = document.getElementById('app');
+  const KEY = 'pm-progress-v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = p => localStorage.setItem(KEY, JSON.stringify(p));
+  const prog = id => load()[id] || { learn: false, practice: 0, best: null };
+  const setProg = (id, ch) => { const p = load(); p[id] = Object.assign(prog(id), ch); save(p); };
+  const stars = id => { const p = prog(id); return (p.learn ? 1 : 0) + (p.practice >= 8 ? 1 : 0) + (p.best !== null && p.best >= 5 ? 1 : 0); };
+  const starHtml = n => `<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const praise = () => M.pick(['Brilliant! 🎉', 'Correct! ⭐', 'Well done! 👏', 'Spot on! ✅', 'Great work! 💪']);
+  const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+
+  function home() {
+    app.innerHTML = `<h1>Hi! What shall we practise today?</h1>
+      <p class="muted">Each topic has 3 stars: ① read the lesson, ② get 8 practice questions right, ③ score 5 or more out of 6 in the check.</p>
+      <div class="grid">${TOPICS.map(t => `<a class="card" href="#/t/${t.id}/learn"><div class="emoji">${t.emoji}</div><h2>${t.title}</h2><p class="muted">${t.blurb}</p>${starHtml(stars(t.id))}</a>`).join('')}</div>
+      <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). More topics are coming: percentages, conversions and more.</p>`;
+  }
+
+  function topicShell(t, tab) {
+    return `<p><a href="#/">← All topics</a></p><h1>${t.emoji} ${t.title} ${starHtml(stars(t.id))}</h1>
+      <nav class="tabs">${[['learn', '📖 Learn'], ['practice', '✏️ Practice'], ['check', '✅ Check']].map(([k, l]) => `<a href="#/t/${t.id}/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</nav><div id="pane"></div>`;
+  }
+
+  function learn(t, pane) {
+    let i = 0;
+    const draw = () => {
+      const s = t.learn[i];
+      pane.innerHTML = `<div class="card"><p class="muted">Part ${i + 1} of ${t.learn.length}</p><h2>${s.h}</h2>${s.html}</div>
+        ${i > 0 ? '<button class="alt" id="prev">← Back</button>' : ''}${i < t.learn.length - 1 ? '<button id="next">Next →</button>' : `<a class="btn" href="#/t/${t.id}/practice">Start practising →</a>`}`;
+      if (i === t.learn.length - 1) setProg(t.id, { learn: true });
+      pane.querySelector('#prev')?.addEventListener('click', () => { i--; draw(); });
+      pane.querySelector('#next')?.addEventListener('click', () => { i++; draw(); });
+    };
+    draw();
+  }
+
+  // Render one question. onDone(firstTryCorrect) when the child moves on. mode: 'practice' or 'check'
+  function askQ(pane, q, header, mode, onDone) {
+    let tries = 0, chosen = null;
+    pane.innerHTML = `<div class="card">${header}<div class="q">${q.text}</div>
+      ${q.type === 'choice' ? `<div class="choices">${q.choices.map(c => `<button data-c="${esc(c)}">${c.includes('/') ? M.fr(...c.split('/')) : c}</button>`).join('')}</div>`
+        : `<label class="tip" for="ans">Your answer (for example: ${esc(q.ph || '12')})</label><br><input id="ans" class="ans" autocomplete="off" inputmode="text">`}
+      <div><button id="go">Check</button>${mode === 'practice' ? '<button class="alt" id="hint">💡 Hint</button>' : ''}</div><div id="fb" aria-live="polite"></div></div>`;
+    const inp = pane.querySelector('#ans'), fb = pane.querySelector('#fb'), go = pane.querySelector('#go');
+    inp?.focus();
+    pane.querySelectorAll('.choices button').forEach(b => b.addEventListener('click', () => { pane.querySelectorAll('.choices button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); chosen = b.dataset.c; }));
+    pane.querySelector('#hint')?.addEventListener('click', () => { fb.innerHTML = `<div class="fb hint">💡 ${q.hint}</div>`; });
+    const steps = () => `<p><b>How to do it:</b></p><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol>`;
+    const submit = () => {
+      const val = q.type === 'choice' ? chosen : inp.value;
+      if (val === null || val === '') { fb.innerHTML = '<div class="fb hint">Type or choose an answer first.</div>'; return; }
+      const r = q.check(val);
+      if (r.bad) { fb.innerHTML = `<div class="fb hint">${r.msg}</div>`; return; }
+      tries++;
+      if (mode === 'check') { onDone(r.ok, { q, val, r }); return; }
+      if (r.ok) {
+        fb.innerHTML = `<div class="fb ok"><b>${praise()}</b>${tries > 1 ? ' You fixed it, that is how we learn!' : ''}<details><summary>See the method</summary>${steps()}</details></div><button id="nx">Next question →</button>`;
+        go.disabled = true; pane.querySelector('#nx').focus();
+        pane.querySelector('#nx').addEventListener('click', () => onDone(tries === 1));
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not yet.</b> ${r.msg}${tries >= 2 ? steps() + `<p>The answer is <b>${answerText(q)}</b>.</p>` : '<p>Have another go. Use the hint if you need it.</p>'}</div>${tries >= 2 ? '<button id="nx">Next question →</button>' : ''}`;
+        if (tries >= 2) { go.disabled = true; pane.querySelector('#nx').addEventListener('click', () => onDone(false)); pane.querySelector('#nx').focus(); }
+      }
+    };
+    go.addEventListener('click', submit);
+    inp?.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  }
+  const answerText = q => { const a = q.ans; if (q.type === 'rem') return `${a[0]} r ${a[1]}`; if (q.type === 'ratio') return `${a[0]} : ${a[1]}`; if (q.type === 'mixed') return M.mixedText(a[0], a[1]); if (q.type === 'frac' && q.improper) return `${a[0]}/${a[1]}`; if (Array.isArray(a)) return M.mixedText(a[0], a[1]) + (a[0] > a[1] && a[1] > 1 ? ` (or ${M.frText(a[0], a[1])})` : ''); return String(a); };
+
+  function practice(t, pane) {
+    const N = 8; let n = 0, right = 0, order = [];
+    const next = () => {
+      if (n === N) {
+        setProg(t.id, { practice: Math.max(prog(t.id).practice, right) });
+        pane.innerHTML = `<div class="card"><h2>You got ${right} out of ${N} right first time.</h2><p>${right >= 7 ? 'Excellent! You are ready for the check. ✅' : right >= 5 ? 'Good effort! One more round will make it stick.' : 'Every mistake teaches your brain something. Re-read the lesson, then try again. You can do this! 💪'}</p>
+          <button id="again">Practise again</button><a class="btn" href="#/t/${t.id}/check">Take the check →</a> <a class="btn alt" href="#/t/${t.id}/learn" style="background:#e3eafa;color:var(--blue)">Re-read lesson</a></div>`;
+        pane.querySelector('#again').addEventListener('click', () => practice(t, pane)); return;
+      }
+      if (!order.length) order = shuffle(t.gens.map((_, i) => i));
+      const q = t.gens[order.pop()]();
+      askQ(pane, q, `<p class="muted">Question ${n + 1} of ${N} · ${right} right first time</p><div class="prog"><i style="width:${n / N * 100}%"></i></div>`, 'practice', ok => { n++; if (ok) right++; next(); });
+    };
+    next();
+  }
+
+  function check(t, pane) {
+    const qs = shuffle(t.gens).slice(0, 6).map(g => g()); while (qs.length < 6) qs.push(M.pick(t.gens)()); const res = [];
+    const next = () => {
+      if (res.length === qs.length) {
+        const score = res.filter(r => r.ok).length; const prev = prog(t.id).best;
+        setProg(t.id, { best: Math.max(prev ?? 0, score) });
+        pane.innerHTML = `<div class="card"><h2>You scored ${score} out of ${qs.length} ${score >= 5 ? '🏆' : ''}</h2><p>${score >= 5 ? 'Fantastic, you have mastered this topic!' : 'Look at the mistakes below to see how to fix them, then try again.'}</p></div>` +
+          res.map((r, i) => `<div class="card"><p class="muted">Question ${i + 1}</p><div class="q">${r.q.text}</div><p>Your answer: <b>${esc(r.val)}</b> ${r.ok ? '✅' : '❌'}</p>${r.ok ? '' : `<div class="fb no">${r.r.msg}<p><b>How to do it:</b></p><ol class="steps">${r.q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p>Answer: <b>${answerText(r.q)}</b></p></div>`}</div>`).join('') +
+          `<button id="again">Try a new check</button> <a class="btn" href="#/t/${t.id}/practice">More practice</a> <a class="btn" href="#/">All topics</a>`;
+        pane.querySelector('#again').addEventListener('click', () => check(t, pane)); window.scrollTo(0, 0); return;
+      }
+      askQ(pane, qs[res.length], `<p class="muted">Check question ${res.length + 1} of ${qs.length}. No hints here. Do your best!</p><div class="prog"><i style="width:${res.length / qs.length * 100}%"></i></div>`, 'check', (ok, r) => { res.push(r); next(); });
+    };
+    next();
+  }
+
+  function route() {
+    const [, , id, tab] = location.hash.split('/'); const t = TOPICS.find(x => x.id === id);
+    if (!t) return home();
+    app.innerHTML = topicShell(t, tab || 'learn'); const pane = document.getElementById('pane');
+    ({ learn, practice, check }[tab] || learn)(t, pane); app.focus();
+  }
+  window.addEventListener('hashchange', route); route();
+
+  const net = document.getElementById('netStatus');
+  const upd = () => net.textContent = navigator.onLine ? '' : '📴 Offline mode';
+  window.addEventListener('online', upd); window.addEventListener('offline', upd); upd();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+})();

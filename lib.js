@@ -56,7 +56,8 @@ M.q = function (spec) {
     }
     if (p.kind === 'bad') return { bad: true, msg: `I couldn't read that. Try typing it like: ${s.ph || 'a number'}` };
     for (const [t, msg] of s.wrong) {
-      const hit = typeof t === 'function' ? t(p) : (p.value !== undefined && M.eq(p.value, t));
+      const right = p.value !== undefined && M.eq(p.value, Array.isArray(a) ? a[0] / a[1] : a);
+      const hit = !right && (typeof t === 'function' ? t(p) : (p.value !== undefined && M.eq(p.value, t)));
       if (hit) return { ok: false, msg };
     }
     if (s.type === 'rem') {
