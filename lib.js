@@ -51,7 +51,7 @@ M.q = function (spec) {
   s.check = function (input) {
     const p = M.parse(input), a = s.ans;
     if (s.type === 'text') {
-      const norm = x => String(x).toLowerCase().replace(/\s+/g, '').replace(/\./g, ':').replace(/^0(?=\d:)/, '');
+      const norm = x => String(x).toLowerCase().replace(/[\s()]+/g, '').replace(/[−–]/g, '-').replace(/\./g, ':').replace(/^0(?=\d:)/, '');
       const v = norm(input); if (!v) return { bad: true, msg: 'Type an answer first.' };
       if ([s.ans, ...(s.accept || [])].map(norm).includes(v)) return { ok: true };
       const w = s.wrong.find(w => typeof w[0] === 'function' ? w[0](v) : norm(w[0]) === v);
@@ -104,3 +104,20 @@ M.rect = (w, h, lw, lh, unit = 'cm') => { const sc = 200 / Math.max(w, h), W = w
 M.cuboid = (l, w, h) => { const s = Math.min(26, 200 / Math.max(l, h)), L = l * s, H = h * s, D = w * s * .6, x = 52;
   return `<svg viewBox="0 0 ${L + D + x + 70} ${H + D + 40}" style="max-width:${L + D + x + 70}px" role="img" aria-label="cuboid ${l} by ${w} by ${h} cm"><g stroke="#334" stroke-width="2"><polygon points="${x},${D + 10} ${x + D},10 ${x + D + L},10 ${x + L},${D + 10}" fill="#f1e8ff"/><polygon points="${x + L},${D + 10} ${x + D + L},10 ${x + D + L},${H + 10} ${x + L},${H + D + 10}" fill="#e2d4ff"/><rect x="${x}" y="${D + 10}" width="${L}" height="${H}" fill="#f8f3ff"/></g>
   <text x="${x + L / 2}" y="${H + D + 30}" text-anchor="middle" font-size="14">${l} cm</text><text x="${x + 6 + D + L}" y="${D / 2 + H + 6}" font-size="14">${w} cm</text><text x="${x - 6}" y="${D + 14 + H / 2}" font-size="14" text-anchor="end">${h} cm</text></svg>`; };
+
+// Angle drawing: rays at the given degrees from a vertex, with labels at their arcs
+M.angle = (rays, labels, cx = 150, cy = 120, r = 100) => { const P = d => [cx + r * Math.cos(d * Math.PI / 180), cy - r * Math.sin(d * Math.PI / 180)];
+  let s = `<svg viewBox="0 0 300 ${cy + 30}" style="max-width:300px" role="img" aria-label="angle diagram">`;
+  rays.forEach(d => { const [x, y] = P(d); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#334" stroke-width="2.5"/>`; });
+  labels.forEach(([a, b, t]) => { const m = (a + b) / 2, rr = 26, ax = cx + 40 * Math.cos(m * Math.PI / 180), ay = cy - 40 * Math.sin(m * Math.PI / 180);
+    const [x1, y1] = [cx + rr * Math.cos(a * Math.PI / 180), cy - rr * Math.sin(a * Math.PI / 180)], [x2, y2] = [cx + rr * Math.cos(b * Math.PI / 180), cy - rr * Math.sin(b * Math.PI / 180)];
+    s += `<path d="M${x1} ${y1} A${rr} ${rr} 0 ${b - a > 180 ? 1 : 0} 0 ${x2} ${y2}" fill="none" stroke="#a066d9" stroke-width="2"/><text x="${ax}" y="${ay + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#5a2d91">${t}</text>`; });
+  return s + `<circle cx="${cx}" cy="${cy}" r="3" fill="#334"/></svg>`; };
+// Coordinate grid from lo..hi with labelled points [[x,y,label]]
+M.grid = (pts, lo = 0, hi = 8, poly) => { const sc = 26, o = 30, n = hi - lo, X = v => o + (v - lo) * sc, Y = v => o + (hi - v) * sc;
+  let s = `<svg viewBox="0 0 ${n * sc + 2 * o} ${n * sc + 2 * o}" style="max-width:${n * sc + 2 * o}px" role="img" aria-label="coordinate grid">`;
+  for (let v = lo; v <= hi; v++) { s += `<line x1="${X(v)}" y1="${Y(lo)}" x2="${X(v)}" y2="${Y(hi)}" stroke="${v === 0 ? '#334' : '#d9ccf5'}" stroke-width="${v === 0 ? 2 : 1}"/><line x1="${X(lo)}" y1="${Y(v)}" x2="${X(hi)}" y2="${Y(v)}" stroke="${v === 0 ? '#334' : '#d9ccf5'}" stroke-width="${v === 0 ? 2 : 1}"/>`;
+    s += `<text x="${X(v)}" y="${Y(Math.max(lo, 0)) + 16}" font-size="11" text-anchor="middle">${v}</text>`; if (v) s += `<text x="${X(Math.max(lo, 0)) - 8}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${v}</text>`; }
+  if (poly) s += `<polygon points="${poly.map(([x, y]) => X(x) + ',' + Y(y)).join(' ')}" fill="#c9a7ff55" stroke="#7a52d1" stroke-width="2"/>`;
+  pts.forEach(([x, y, l]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="#d96ca8"/><text x="${X(x) + 7}" y="${Y(y) - 7}" font-size="14" font-weight="700">${l}</text>`; });
+  return s + '</svg>'; };
