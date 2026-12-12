@@ -20,7 +20,7 @@
 
   function home() {
     const total = TOPICS.reduce((n, t) => n + stars(t.id), 0), max = TOPICS.length * 3;
-    const belts = [[0, 'White', '#ffffff'], [3, 'Yellow', '#ffe066'], [8, 'Orange', '#ffb066'], [14, 'Green', '#8fd694'], [20, 'Blue', '#8fc8ff'], [26, 'Purple', '#c9a7ff'], [31, 'Black', '#3b2a4a']];
+    const belts = [[0, 'White', '#ffffff'], [.08, 'Yellow', '#ffe066'], [.2, 'Orange', '#ffb066'], [.35, 'Green', '#8fd694'], [.5, 'Blue', '#8fc8ff'], [.7, 'Purple', '#c9a7ff'], [.9, 'Black', '#3b2a4a']].map(([f, n, c]) => [Math.ceil(f * max), n, c]);
     const bi = belts.filter(b => total >= b[0]).length - 1, belt = belts[bi], nextB = belts[bi + 1];
     app.innerHTML = `<h1>Hi, Ninja! Which skill shall we train today? 🥷</h1>
       <div class="card belt"><span class="belt-swatch" style="background:${belt[2]}"></span><div><b>${belt[1]} Belt Ninja</b> · ${total} of ${max} stars${nextB ? ` · ${nextB[0] - total} more star${nextB[0] - total > 1 ? 's' : ''} to ${nextB[1]} Belt` : ' · Grand Master! 🏆'}<br><span class="muted">Best streak: 🔥 ${Fun.bestStreak()}. Every 5 in a row unlocks K-pop trivia! 🎤</span></div></div>
