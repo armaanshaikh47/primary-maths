@@ -50,6 +50,13 @@ M.q = function (spec) {
   const s = Object.assign({ type: 'num', simplest: true, wrong: [] }, spec);
   s.check = function (input) {
     const p = M.parse(input), a = s.ans;
+    if (s.type === 'text') {
+      const norm = x => String(x).toLowerCase().replace(/\s+/g, '').replace(/\./g, ':').replace(/^0(?=\d:)/, '');
+      const v = norm(input); if (!v) return { bad: true, msg: 'Type an answer first.' };
+      if ([s.ans, ...(s.accept || [])].map(norm).includes(v)) return { ok: true };
+      const w = s.wrong.find(w => typeof w[0] === 'function' ? w[0](v) : norm(w[0]) === v);
+      return { ok: false, msg: w ? w[1] : 'Not quite. Try again, or tap 💡 Hint for help.' };
+    }
     if (s.type === 'choice') {
       const ok = String(input) === String(a);
       return { ok, msg: ok ? '' : (s.wrong.find(w => w[0] === String(input)) || [, 'Not quite.'])[1] };
@@ -90,3 +97,10 @@ M.q = function (spec) {
   };
   return s;
 };
+
+// Rectangle / compound shape drawing with side labels
+M.rect = (w, h, lw, lh, unit = 'cm') => { const sc = 200 / Math.max(w, h), W = w * sc, H = h * sc;
+  return `<svg viewBox="0 0 ${W + 90} ${H + 50}" style="max-width:${W + 90}px" role="img" aria-label="rectangle ${w} by ${h}"><rect x="40" y="10" width="${W}" height="${H}" fill="#e8f6ff" stroke="#334" stroke-width="2"/><text x="${40 + W / 2}" y="${H + 32}" text-anchor="middle" font-size="15">${lw ?? w} ${unit}</text><text x="${W + 46}" y="${10 + H / 2}" font-size="15">${lh ?? h} ${unit}</text></svg>`; };
+M.cuboid = (l, w, h) => { const s = Math.min(26, 200 / Math.max(l, h)), L = l * s, H = h * s, D = w * s * .6, x = 52;
+  return `<svg viewBox="0 0 ${L + D + x + 70} ${H + D + 40}" style="max-width:${L + D + x + 70}px" role="img" aria-label="cuboid ${l} by ${w} by ${h} cm"><g stroke="#334" stroke-width="2"><polygon points="${x},${D + 10} ${x + D},10 ${x + D + L},10 ${x + L},${D + 10}" fill="#f1e8ff"/><polygon points="${x + L},${D + 10} ${x + D + L},10 ${x + D + L},${H + 10} ${x + L},${H + D + 10}" fill="#e2d4ff"/><rect x="${x}" y="${D + 10}" width="${L}" height="${H}" fill="#f8f3ff"/></g>
+  <text x="${x + L / 2}" y="${H + D + 30}" text-anchor="middle" font-size="14">${l} cm</text><text x="${x + 6 + D + L}" y="${D / 2 + H + 6}" font-size="14">${w} cm</text><text x="${x - 6}" y="${D + 14 + H / 2}" font-size="14" text-anchor="end">${h} cm</text></svg>`; };
