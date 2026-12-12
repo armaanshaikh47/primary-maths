@@ -136,3 +136,20 @@ M.hop = (a, b, lo = Math.min(a, b, 0) - 1, hi = Math.max(a, b, 0) + 1) => { cons
 // Percentage bar: shows p% of a 100% bar (p may exceed 100)
 M.pbar = (p, label) => { const W = 400, w = Math.min(p, 200) / 100 * W / 2 * 1; const full = W / 2;
   return `<svg viewBox="0 0 ${W + 20} 70" style="max-width:440px" role="img" aria-label="${p} percent bar"><rect x="10" y="10" width="${full}" height="28" fill="#fff" stroke="#334" stroke-width="2"/><rect class="grow" x="10" y="10" width="${w}" height="28" fill="${p > 100 ? '#ff9ecf' : '#7ad7c9'}" opacity=".85"/><rect x="10" y="10" width="${full}" height="28" fill="none" stroke="#334" stroke-width="2"/><text x="${10 + full}" y="56" font-size="12" text-anchor="middle">100%</text><text x="10" y="56" font-size="12">0</text><text x="${14 + w}" y="30" font-size="13" font-weight="700">${label || p + '%'}</text></svg>`; };
+// Algebra answer checker: compares the typed expression with the expected one at several values.
+// form: 'simplified' (each letter term once, one number), 'expanded' (no brackets), or 'any'
+M.alg = (expected, vars = 'x', form = 'simplified', extra = []) => inp => {
+  const raw = String(inp).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/^[a-z]=(?=.)/, '');
+  if (!raw) return { bad: true, msg: 'Type an answer first.' };
+  if (!new RegExp(`^[0-9${vars}+\\-*/().^]+$`).test(raw)) return { bad: true, msg: `Use only numbers, the letter${vars.length > 1 ? 's' : ''} ${vars.split('').join(', ')}, and + − × ( ).` };
+  const js = s => s.replace(/(\d|\))(?=[a-z(])/g, '$1*').replace(/([a-z])(?=[a-z(\d])/g, '$1*').replace(/\^/g, '**');
+  let f, g; try { f = new Function(...vars, 'return ' + js(raw)); g = new Function(...vars, 'return ' + js(String(expected).toLowerCase().replace(/[−–]/g, '-').replace(/\s/g, ''))); } catch (e) { return { bad: true, msg: 'I could not read that. Try something like 3x + 2.' }; }
+  const pts = [[2, 3, 5], [-1, 4, 2], [3.5, -2, 7], [0.5, 1.5, -3]];
+  let same = true; try { for (const p of pts) { const a = f(...p), b = g(...p); if (!isFinite(a) || Math.abs(a - b) > 1e-6) same = false; } } catch (e) { return { bad: true, msg: 'I could not read that. Try something like 3x + 2.' }; }
+  for (const [test, msg] of extra) if (!same && test(f)) return { ok: false, msg };
+  if (!same) return { ok: false, msg: 'Not quite. Try again, or tap 💡 Hint for help.' };
+  if (form !== 'any' && /\(/.test(raw)) return { ok: false, msg: 'Right value! Now remove the brackets: multiply out every term inside.' };
+  if (form === 'simplified') { const terms = raw.replace(/^[+-]/, '').split(/[+-]/); const keys = terms.map(t => t.replace(/[\d.*/]/g, '') || '#');
+    if (new Set(keys).size < keys.length) return { ok: false, msg: 'Right value! But collect the like terms together so each letter (and the number) appears only once.' }; }
+  return { ok: true };
+};
