@@ -15,7 +15,7 @@
     app.innerHTML = `<h1>Hi! What shall we practise today?</h1>
       <p class="muted">Each topic has 3 stars: ① read the lesson, ② get 8 practice questions right, ③ score 5 or more out of 6 in the check.</p>
       <div class="grid">${TOPICS.map(t => `<a class="card" href="#/t/${t.id}/learn"><div class="emoji">${t.emoji}</div><h2>${t.title}</h2><p class="muted">${t.blurb}</p>${starHtml(stars(t.id))}</a>`).join('')}</div>
-      <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). More topics are coming: percentages, conversions and more.</p>`;
+      <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). More topics coming soon.</p>`;
   }
 
   function topicShell(t, tab) {

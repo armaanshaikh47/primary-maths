@@ -16,7 +16,7 @@ const M = {
   name: () => M.pick(['Aarav', 'Maya', 'Leo', 'Priya', 'Zara', 'Kabir', 'Ella', 'Rohan', 'Amira', 'Sam', 'Isha', 'Noah']),
   // Parse what the child typed. Returns {kind, value, n, d, a, b, q, r, raw}
   parse(s) {
-    const raw = String(s).trim().replace(/\s+/g, ' ').replace(/,/g, '');
+    const raw = String(s).trim().replace(/\s+/g, ' ').replace(/,/g, '').replace(/ ?%$/, '').replace(/ ?(mins?|minutes|g|kg|m|cm|mm|km|ml|l)$/i, '');
     let m;
     if ((m = raw.match(/^(\d+) ?(?:r|rem|remainder) ?(\d+)$/i))) return { kind: 'rem', q: +m[1], r: +m[2], value: NaN, raw };
     if ((m = raw.match(/^(\d+(?:\.\d+)?) ?: ?(\d+(?:\.\d+)?)$/))) return { kind: 'ratio', a: +m[1], b: +m[2], raw };
