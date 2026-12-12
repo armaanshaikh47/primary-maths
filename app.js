@@ -1,5 +1,12 @@
 (() => {
   const app = document.getElementById('app');
+  const STAGES = [
+    ['Number foundations 🔢', ['placevalue', 'addsub', 'tables', 'multiplication', 'division', 'factors', 'negatives', 'bodmas']],
+    ['Parts of a whole 🍕', ['fractions', 'decimals', 'percentages', 'ratio']],
+    ['Measurement 📏', ['conversions', 'timemoney', 'area', 'volume']],
+    ['Geometry 📐', ['angles', 'shapes', 'coordinates']],
+    ['Data 📊', ['charts', 'averages']],
+    ['Early algebra 🔤', ['sequences', 'equations']]];
   const KEY = 'pm-progress-v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = p => localStorage.setItem(KEY, JSON.stringify(p));
@@ -18,8 +25,9 @@
     app.innerHTML = `<h1>Hi, Ninja! Which skill shall we train today? 🥷</h1>
       <div class="card belt"><span class="belt-swatch" style="background:${belt[2]}"></span><div><b>${belt[1]} Belt Ninja</b> · ${total} of ${max} stars${nextB ? ` · ${nextB[0] - total} more star${nextB[0] - total > 1 ? 's' : ''} to ${nextB[1]} Belt` : ' · Grand Master! 🏆'}<br><span class="muted">Best streak: 🔥 ${Fun.bestStreak()}. Every 5 in a row unlocks K-pop trivia! 🎤</span></div></div>
       <p class="muted">Each topic has 3 stars: ① read the lesson, ② get 8 practice questions right, ③ score 5 or more out of 6 in the check.</p>
-      <div class="grid">${TOPICS.map(t => `<a class="card" href="#/t/${t.id}/learn"><div class="emoji">${t.emoji}</div><h2>${t.title}</h2><p class="muted">${t.blurb}</p>${starHtml(stars(t.id))}</a>`).join('')}</div>
-      <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). More topics coming soon.</p>`;
+      ${STAGES.map(([name, ids], si) => { const ts = ids.map(id => TOPICS.find(t => t.id === id)).filter(Boolean); if (!ts.length) return '';
+        return `<h2 class="stage">Stage ${si + 1}: ${name}</h2><div class="grid">${ts.map(t => `<a class="card" href="#/t/${t.id}/learn"><div class="emoji">${t.emoji}</div><h2>${t.title}</h2><p class="muted">${t.blurb}</p>${starHtml(stars(t.id))}</a>`).join('')}</div>`; }).join('')}
+      <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). Work through the stages in order, or jump to any topic.</p>`;
   }
 
   function topicShell(t, tab) {

@@ -68,3 +68,4 @@ main{padding-bottom:190px}
 .modal-card{background:linear-gradient(160deg,#fff,#fff3fa);border-radius:20px;padding:1.3rem 1.5rem;max-width:520px;width:100%;box-shadow:0 10px 30px #0003;animation:pop .3s}
 @media(max-width:600px){.riddles-svg,.r-char{width:84px}.r-ctrl{right:88px}main{padding-bottom:150px}.r-bubble{max-width:200px;font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h2.stage{margin:1.6rem 0 .6rem;padding:.3rem .9rem;background:linear-gradient(90deg,#ece4ff,transparent);border-radius:10px;font-size:1.2rem}
