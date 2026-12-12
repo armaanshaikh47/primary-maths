@@ -45,7 +45,7 @@ const Fun = (() => {
   const $ = s => el.querySelector(s);
   const setMute = () => { $('.r-mute').textContent = muted ? '🔇' : '🔊'; };
   setTimeout(() => { setMute(); $('.r-mute').onclick = () => { muted = !muted; store.set('muted', muted); setMute(); if (muted) speechSynthesis?.cancel(); else say('Sound is on!'); };
-    $('.r-char').onclick = () => { mood('cheer', 'dance'); say(M.pick(['Annyeong! I\'m Riddles. Let\'s train our maths brains!', 'Every mistake makes your brain stronger! Fighting! 💪', 'You\'re doing amazing. Keep going!', 'Psst… tap the 🔈 button and I\'ll read the question to you.'])); }; }, 0);
+    $('.r-char').onclick = () => { mood('cheer', 'dance'); say(M.pick(['Annyeong! I\'m Riddles. Let\'s train our maths brains!', 'Every mistake makes your brain stronger! Fighting! 💪', 'You\'re doing amazing. Keep going!', 'Tip: tap the speaker button and I\'ll read the question to you!'])); }; }, 0);
 
   let moodTimer;
   function mood(m, move) {
@@ -56,17 +56,20 @@ const Fun = (() => {
   }
 
   // ---------- Speech ----------
+  // Prefer young / female English voices (Edge natural voices first, then Windows, Chrome, Apple); never pick a known male voice
   let voice;
-  const pickVoice = () => { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /female|zira|libby|sonia|neerja|aria|jenny|hazel|susan/i.test(v.name)) || vs.find(v => /en-(GB|IN)/i.test(v.lang)) || vs[0]; };
+  const PREF = [/ana online/i, /maisie/i, /jenny/i, /aria/i, /sonia/i, /libby/i, /neerja/i, /natasha/i, /clara/i, /emma/i, /michelle/i, /zira/i, /hazel/i, /heera/i, /susan/i, /google uk english female/i, /google us english/i, /samantha/i, /karen/i, /serena/i, /moira/i, /tessa/i, /female/i];
+  const MALE = /\b(david|mark|george|ravi|guy|ryan|thomas|prabhat|william|liam|christopher|eric|roger|steffan|brian|andrew|daniel|alex|fred|oliver|arthur|male)\b/i;
+  const pickVoice = () => { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !MALE.test(v.name)); for (const r of PREF) { const v = vs.find(v => r.test(v.name)); if (v) return (voice = v); } voice = vs[0]; };
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   const plain = html => html.replace(/<span class="frac"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, ' $1 over $2 ').replace(/<[^>]+>/g, ' ')
-    .replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' minus ').replace(/²/g, ' squared ').replace(/√/g, 'square root of ').replace(/₹/g, ' rupees ').replace(/£/g, ' pounds ').replace(/%/g, ' percent ').replace(/°C/g, ' degrees').replace(/(\d) ?: ?(\d)/g, '$1 to $2').replace(/[🎉⭐👏✅💪💜🔥🥷✔❌💡]/gu, '').replace(/\s+/g, ' ').trim();
+    .replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' minus ').replace(/²/g, ' squared ').replace(/√/g, 'square root of ').replace(/₹/g, ' rupees ').replace(/£/g, ' pounds ').replace(/%/g, ' percent ').replace(/°C/g, ' degrees').replace(/(\d) ?: ?(\d)/g, '$1 to $2').replace(/[…]/g, '.').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
   function say(text, opts = {}) {
     const t = plain(text);
     $('.r-bubble').innerHTML = text; $('.r-bubble').classList.add('show');
     clearTimeout(say.t); say.t = setTimeout(() => $('.r-bubble').classList.remove('show'), Math.max(3500, t.length * 70));
     if ((muted && !opts.force) || !('speechSynthesis' in window)) return;
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.rate = 0.95; u.pitch = 1.15; speechSynthesis.speak(u);
+    speechSynthesis.cancel(); if (!voice) pickVoice(); const u = new SpeechSynthesisUtterance(t); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1; u.pitch = voice && /ana|maisie/i.test(voice.name) ? 1.1 : 1.35; speechSynthesis.speak(u);
   }
 
   // ---------- Confetti ----------
