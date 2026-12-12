@@ -1,4 +1,4 @@
-const CACHE = 'pm-v3';
+const CACHE = 'pm-v4';
 const FILES = ['./', 'index.html', 'style.css', 'lib.js', 'app.js', 'manifest.json', 'icon.svg', 'topics/division.js', 'topics/decimals.js', 'topics/fractions.js', 'topics/ratio.js', 'topics/percentages.js', 'topics/conversions.js', 'topics/addsub.js', 'topics/multiplication.js', 'topics/factors.js', 'topics/negatives.js', 'topics/bodmas.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

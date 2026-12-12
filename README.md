@@ -1,4 +1,4 @@
-# Primary Maths
+# Number Ninja
 
 A friendly, offline-capable maths learning and practice site for Grade 6 (India) / Year 6–7 (UK).
 

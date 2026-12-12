@@ -12,7 +12,7 @@
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 
   function home() {
-    app.innerHTML = `<h1>Hi! What shall we practise today?</h1>
+    app.innerHTML = `<h1>Hi, Ninja! Which skill shall we train today? 🥷</h1>
       <p class="muted">Each topic has 3 stars: ① read the lesson, ② get 8 practice questions right, ③ score 5 or more out of 6 in the check.</p>
       <div class="grid">${TOPICS.map(t => `<a class="card" href="#/t/${t.id}/learn"><div class="emoji">${t.emoji}</div><h2>${t.title}</h2><p class="muted">${t.blurb}</p>${starHtml(stars(t.id))}</a>`).join('')}</div>
       <p class="tip">Suits Grade 6 (India) / Year 6–7 (UK). More topics coming soon.</p>`;
