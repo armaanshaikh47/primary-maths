@@ -15,12 +15,12 @@
         steps: [`Flat part from ${t1} to ${t1 + rest} minutes`, `Stopped for ${rest} minutes`] }); },
     () => { const sp = M.pick([40, 50, 60, 70, 80, 90]), h = M.pick([0.5, 1.5, 2, 2.5, 3]);
       return M.q({ text: `A car travels at ${sp} km/h for ${h} hours. How far does it go?`, ans: sp * h, ph: '120', hint: 'Distance = speed × time.', wrong: [[M.round(sp / h, 2), 'Multiply speed by time, don\'t divide.']], steps: [`${sp} × ${h} = ${sp * h} km`] }); },
-    () => { const k = M.pick([1.5, 2, 2.5, 3, 4, 5, 6]), xs = [1, 2, 3, 4].map(i => i * M.ri(1, 2) + i); const [s] = M.money();
+    () => { const k = M.pick([1.5, 2, 2.5, 3, 4, 5, 6]), st = M.ri(1, 3), xs = [1, 2, 3, 4].map(i => i * st + M.pick([0, 0, 1]) * 0).map((x, i) => x + (i === 3 ? st * M.ri(0, 2) : 0)); const [s] = M.money();
       return M.q({ text: `This table shows a proportional relationship. What is the constant of proportionality (the unit rate)?<table class="tbl"><tr><th>Kilograms</th>${xs.map(x => `<td>${x}</td>`).join('')}</tr><tr><th>Cost (${s})</th>${xs.map(x => `<td>${M.fmt(k * x)}</td>`).join('')}</tr></table>`, ans: k, ph: '2.5', hint: 'Divide any cost by its kilograms. You get the same number every time.',
         wrong: [[M.round(1 / k, 4), 'Divide cost by kilograms (y ÷ x), not the other way.']], steps: [`${M.fmt(k * xs[0])} ÷ ${xs[0]} = ${k}`, `${M.fmt(k * xs[2])} ÷ ${xs[2]} = ${k}`, `y = ${k}x`] }); },
     () => { const ok = Math.random() < .5, k = M.ri(2, 5), xs = [1, 2, 3, 4], ys = xs.map(x => k * x + (ok ? 0 : M.ri(1, 3)));
       return M.q({ text: `Is this a proportional relationship?<table class="tbl"><tr><th>x</th>${xs.map(x => `<td>${x}</td>`).join('')}</tr><tr><th>y</th>${ys.map(y => `<td>${y}</td>`).join('')}</tr></table>`, type: 'choice', choices: ['Yes', 'No'], ans: ok ? 'Yes' : 'No', hint: 'Work out y ÷ x for each column. Proportional means it is always the same (and the line goes through (0, 0)).',
-        steps: [`y ÷ x: ${xs.map((x, i) => M.fmt(ys[i] / x)).join(', ')}`, ok ? 'All the same → proportional.' : 'Not all the same → not proportional.'] }); },
+        steps: [`y ÷ x: ${xs.map((x, i) => M.round(ys[i] / x, 2)).join(', ')}`, ok ? 'All the same → proportional.' : 'Not all the same → not proportional.'] }); },
     () => { const l = M.pick([2, 3, 4, 5]), m = M.pick([10, 15, 20, 30]), r = l * 60 / m;
       return M.q({ text: `A tap fills ${l} litres in ${m} seconds. What is the rate in litres per minute?`, ans: r, ph: '12', hint: `How many lots of ${m} seconds are in 60 seconds?`, steps: [`60 ÷ ${m} = ${60 / m}`, `${l} × ${60 / m} = ${r} litres per minute`] }); }
   ];

@@ -34,7 +34,7 @@
     () => { const d = M.ri(12, 25), qq = M.ri(11, 45), n = qq * d, t = Math.floor(qq / 10) * 10;
       return M.q({ text: `Work out ${n} ÷ ${d}.`, ans: qq, ph: '23',
         hint: `Try chunking: take away ${d} × 10 = ${d * 10} as many times as you can first.`,
-        steps: [`Take away ${t} lots of ${d}: ${t} × ${d} = ${t * d}. ${n} − ${t * d} = ${n - t * d}.`, `How many ${d}s in ${n - t * d}? ${(n - t * d) / d} × ${d} = ${n - t * d}.`, `Add the chunks: ${t} + ${(n - t * d) / d} = ${qq}.`, `Check: ${qq} × ${d} = ${n} ✔`] }); }
+        steps: [`Take away ${t} lots of ${d}: ${t} × ${d} = ${t * d}. ${n} − ${t * d} = ${n - t * d}.`, ...(n - t * d ? [`How many ${d}s in ${n - t * d}? ${(n - t * d) / d} × ${d} = ${n - t * d}.`] : ['Nothing is left, so you are done.']), `Add the chunks: ${t} + ${(n - t * d) / d} = ${qq}.`, `Check: ${qq} × ${d} = ${n} ✔`] }); }
   ];
   TOPICS.push({ id: 'division', title: 'Division', emoji: '➗', blurb: 'Short division, remainders, dividing by 10/100 and word problems.', gens,
     learn: [

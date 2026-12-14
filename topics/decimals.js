@@ -28,7 +28,7 @@
         hint: `Make the bottom 10, 100 or 1000, or work out ${n} ÷ ${d}.`,
         wrong: [[p => p.raw === `${n}.${d}` || p.raw === `0.${n}${d}`, `A fraction is not just the two numbers with a point between them. ${M.fr(n, d)} means ${n} ÷ ${d}.`]],
         steps: d === 8 || d === 20 && false ? [] : [`${M.fr(n, d)} means ${n} ÷ ${d}.`, (1000 % d === 0) ? `Make the bottom ${[10, 100, 1000].find(t => t % d === 0)}: multiply top and bottom by ${[10, 100, 1000].find(t => t % d === 0) / d}.` : '', `${n} ÷ ${d} = ${ans}.`].filter(Boolean) }); },
-    () => { const x = M.ri(1001, 9999) / 1000, ans = Math.round(x * 10) / 10, h = Math.floor(x * 100) % 10;
+    () => { const x = M.ri(1001, 9999) / 1000, ans = M.round(x, 1), h = Math.floor(Math.round(x * 1000) / 10) % 10;
       return M.q({ text: `Round ${x} to 1 decimal place.`, ans, ph: '3.5',
         hint: 'Look at the hundredths digit (2nd after the point). 5 or more → round up.',
         wrong: [[Math.trunc(x * 10) / 10 === ans ? -1 : Math.trunc(x * 10) / 10, `The hundredths digit is ${h}, which is 5 or more, so you must round UP.`], [Number.isInteger(ans) ? -1 : Math.round(x), 'You rounded to the nearest whole number. 1 decimal place means keep one digit after the point.'], [Math.round(x * 100) / 100, 'That is 2 decimal places. Keep just one digit after the point.']],

@@ -21,7 +21,7 @@
     () => { const n = M.ri(12, 48), per = M.ri(6, 24), [s] = M.money(), it = M.pick(['pencils', 'stickers', 'biscuits', 'cards']);
       return M.q({ text: `A box holds ${per} ${it}. How many ${it} are in ${n} boxes?`, ans: n * per, ph: '288', hint: `${n} boxes of ${per}: multiply ${n} × ${per}.`,
         wrong: [[n + per, 'You added. Each box has ' + per + ', and there are ' + n + ' boxes, so multiply.']],
-        steps: [`${n} × ${per}: ${n} × ${Math.floor(per / 10) * 10} = ${n * Math.floor(per / 10) * 10}`, `${n} × ${per % 10} = ${n * (per % 10)}`, `Total: ${n * per} ${it}.`] }); }
+        steps: per < 10 ? [`${n} × ${per} = ${n * per}`, `Total: ${n * per} ${it}.`] : [`${n} × ${per}: ${n} × ${Math.floor(per / 10) * 10} = ${n * Math.floor(per / 10) * 10}`, `${n} × ${per % 10} = ${n * (per % 10)}`, `Total: ${n * per} ${it}.`] }); }
   ];
   TOPICS.push({ id: 'multiplication', title: 'Multiplication', emoji: '✖️', blurb: 'Times tables, short and long multiplication, multiplying by 10s.', gens,
     learn: [

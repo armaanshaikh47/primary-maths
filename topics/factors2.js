@@ -10,7 +10,7 @@
     () => { const n = nice(), f = pf(n);
       return M.q({ text: `Write ${n} as a product of prime factors. (Type like 2×2×3 or 2^2×3)`, ans: f.join('×'), ph: '2×2×3', hint: `Start dividing ${n} by the smallest prime that goes in (2, 3, 5, 7…). Keep going until every branch ends in a prime.`,
         steps: [`Factor tree: ${tree(n)}`, `${n} = ${f.join(' × ')}`, `Index form: ${idx(f)}`],
-        custom: inp => { const s = inp.replace(/\s/g, '').replace(/[x×*·.]/gi, '*').replace(/([²³⁴⁵⁶⁷⁸⁹])/g, c => '^' + '²³⁴⁵⁶⁷⁸⁹'.indexOf(c) + 2 + ''); if (!s) return { bad: true, msg: 'Type an answer first.' };
+        custom: inp => { const s = inp.replace(/^\s*(?:\d+|[a-z])\s*=\s*/i, '').replace(/\s/g, '').replace(/[x×*·.]/gi, '*').replace(/([²³⁴⁵⁶⁷⁸⁹])/g, c => '^' + '²³⁴⁵⁶⁷⁸⁹'.indexOf(c) + 2 + ''); if (!s) return { bad: true, msg: 'Type an answer first.' };
           if (!/^\d+(\^\d+)?(\*\d+(\^\d+)?)*$/.test(s)) return { bad: true, msg: 'Write it like 2×2×3 or 2^2×3.' };
           const terms = s.split('*').map(t => { const [b, e] = t.split('^').map(Number); return [b, e || 1]; });
           const prod = terms.reduce((a, [b, e]) => a * b ** e, 1);
@@ -28,7 +28,7 @@
     () => { const a = M.pick([4, 6, 8, 10, 12, 15]), b = M.pick([6, 9, 10, 14, 16, 20]); if (a === b) return gens[3](); const l = M.lcm(a, b), what = M.pick([['buses leave', 'minutes', 'leave together again'], ['lights flash', 'seconds', 'flash together again']]);
       return M.q({ text: `Two ${what[0]} every ${a} and ${b} ${what[1]}. They start together. After how many ${what[1]} do they next ${what[2]}?`, ans: l, ph: '30', hint: 'This is an LCM question: you want a time in BOTH lists of multiples.',
         wrong: [[M.gcd(a, b), 'That is the HCF. You need a time both reach, which is a common MULTIPLE.'], [a * b === l ? -1 : a * b, `That works, but they meet earlier. Find the LOWEST common multiple.`]],
-        steps: [`Multiples of ${a}: ${[1, 2, 3, 4, 5, 6].map(k => a * k).join(', ')}…`, `Multiples of ${b}: ${[1, 2, 3, 4, 5].map(k => b * k).join(', ')}…`, `First match: ${l}`] }); }
+        steps: [`Multiples of ${a}: ${Array.from({ length: l / a }, (_, k) => a * (k + 1)).join(', ')}`, `Multiples of ${b}: ${Array.from({ length: l / b }, (_, k) => b * (k + 1)).join(', ')}`, `First number in both lists: ${l}`] }); }
   ];
   TOPICS.push({ id: 'factors2', title: 'Primes, HCF & LCM', emoji: '🌳', blurb: 'Factor trees, prime factorisation, HCF and LCM, problems.', gens,
     learn: [

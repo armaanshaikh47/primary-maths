@@ -4,7 +4,7 @@ const M = {
   pick: arr => arr[Math.floor(Math.random() * arr.length)],
   gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; },
   lcm: (a, b) => a / M.gcd(a, b) * b,
-  round: (x, dp = 6) => Math.round(x * 10 ** dp) / 10 ** dp,
+  round: (x, dp = 6) => { const s = Math.sign(x) || 1, a = Math.abs(x); if (/e/.test(String(a))) return Math.round(x * 10 ** dp) / 10 ** dp; return s * Number(Math.round(Number(a + 'e' + dp)) + 'e-' + dp); },
   fmt: x => String(M.round(x)),
   // Visual fraction a/b as HTML
   fr: (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`,
@@ -16,7 +16,11 @@ const M = {
   name: () => M.pick(['Aarav', 'Maya', 'Leo', 'Priya', 'Zara', 'Kabir', 'Ella', 'Rohan', 'Amira', 'Sam', 'Isha', 'Noah']),
   // Parse what the child typed. Returns {kind, value, n, d, a, b, q, r, raw}
   parse(s) {
-    const raw = String(s).trim().replace(/\s+/g, ' ').replace(/,/g, '').replace(/[−–]/g, '-').replace(/ ?%$/, '').replace(/ ?(mins?|minutes|g|kg|m|cm|mm|km|ml|l)$/i, '');
+    let raw = String(s).trim().replace(/\s+/g, ' ').replace(/,/g, '').replace(/[−–—]/g, '-').replace(/[÷⁄]/g, '/').replace(/\.$/, '')
+      .replace(/^[a-z]\s*=\s*/i, '').replace(/^(-?)\s*(?:£|₹|\$|rs\.?)\s*/i, '$1').replace(/^(?:about|approx\.?|≈)\s*/i, '');
+    // drop units or words typed after the number (cm², °, km/h, litres, hours, %, people…), but keep remainders like "13 r 2"
+    if (!/^\d+ ?(?:r|rem|remainder) ?\d+$/i.test(raw)) raw = raw.replace(/(\d)\s*(?:[a-z°²³%£₹$\/'"]+\.?\s*)+$/i, '$1');
+    raw = raw.replace(/\s*\/\s*/g, '/').replace(/\s*:\s*/g, ':');
     let m;
     if ((m = raw.match(/^(\d+) ?(?:r|rem|remainder) ?(\d+)$/i))) return { kind: 'rem', q: +m[1], r: +m[2], value: NaN, raw };
     if ((m = raw.match(/^(\d+(?:\.\d+)?) ?: ?(\d+(?:\.\d+)?)$/))) return { kind: 'ratio', a: +m[1], b: +m[2], raw };
@@ -46,6 +50,10 @@ const M = {
 window.TOPICS = [];
 
 // Build a question. spec: {text, hint, steps[], ans, type:'num'|'frac'|'mixed'|'rem'|'ratio'|'choice', choices, wrong:[[test,msg]], simplest, ph}
+// Read a time like 6:30 pm, 6pm, 6.30 p.m., 18:30, 1830 → minutes after midnight
+M.time = t => { const m = String(t).toLowerCase().replace(/\s+/g, '').replace(/\./g, ':').replace(/:(?=[ap])/, '').match(/^(\d{1,2})(?::?(\d{2}))?(am|pm|a:?m:?|p:?m:?)?$/); if (!m) return null;
+  let h = +m[1]; const mi = +(m[2] || 0), ap = m[3] ? m[3][0] : ''; if (!m[2] && !ap) return null; if (h > 23 || mi > 59 || (ap && (h < 1 || h > 12))) return null;
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0; return { mins: h * 60 + mi, ampm: !!ap, h12: +m[1] <= 12 }; };
 M.q = function (spec) {
   const s = Object.assign({ type: 'num', simplest: true, wrong: [] }, spec);
   s.check = function (input) {
@@ -54,6 +62,12 @@ M.q = function (spec) {
     if (s.type === 'text') {
       const norm = x => String(x).toLowerCase().replace(/[\s()]+/g, '').replace(/[−–]/g, '-').replace(/\./g, ':').replace(/^0(?=\d:)/, '');
       const v = norm(input); if (!v) return { bad: true, msg: 'Type an answer first.' };
+      const tm = M.time(s.ans), ti = M.time(input);
+      if (tm && ti) { if (tm.ampm && !ti.ampm && ti.h12 && (ti.mins + 720) % 1440 === tm.mins) return { ok: false, msg: 'Nearly! Add am or pm to show which half of the day.' };
+        if (ti.mins !== tm.mins) return { ok: false, msg: 'Not quite. Try again, or tap 💡 Hint for help.' };
+        if (tm.ampm && !ti.ampm) return { ok: false, msg: 'Right time! But this question wants 12-hour time with am or pm, like 6:30 pm.' };
+        if (!tm.ampm && ti.ampm) return { ok: false, msg: 'Right time! But write it in 24-hour time, like 18:30 (no am or pm).' };
+        return { ok: true }; }
       if ([s.ans, ...(s.accept || [])].map(norm).includes(v)) return { ok: true };
       const w = s.wrong.find(w => typeof w[0] === 'function' ? w[0](v) : norm(w[0]) === v);
       return { ok: false, msg: w ? w[1] : 'Not quite. Try again, or tap 💡 Hint for help.' };

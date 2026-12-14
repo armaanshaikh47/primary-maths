@@ -8,7 +8,7 @@
     () => { const sc = M.pick([25000, 50000, 100000, 200000]), cm = M.ri(2, 9); const km = sc * cm / 100000;
       return M.q({ text: `A map has scale 1 : ${sc.toLocaleString('en-GB')}. Home to school is ${cm} cm on the map. What is the real distance in km?<br>${map(Math.min(cm, 9), '1 : ' + sc.toLocaleString('en-GB'))}`, ans: km, ph: '2.5', hint: `1 cm on the map = ${sc.toLocaleString('en-GB')} cm in real life. Then change cm to km (÷ 100 000).`, wrong: [[sc * cm, 'That is in cm. Change it to km: ÷ 100 000.'], [sc * cm / 100, 'That is in metres. Divide by 1000 for km.']],
         steps: [`${cm} × ${sc.toLocaleString('en-GB')} = ${(sc * cm).toLocaleString('en-GB')} cm`, `÷ 100 = ${(sc * cm / 100).toLocaleString('en-GB')} m`, `÷ 1000 = ${km} km`] }); },
-    () => { const a = M.ri(2, 8), k = M.pick([2, 3, 4, 5]), w = M.ri(2, 6);
+    () => { const a = M.ri(2, 8), k = M.pick([2, 4, 5, 10]), w = M.ri(2, 6); if (Math.abs(a * w / k / k * 100 - Math.round(a * w / k / k * 100)) > 1e-9) return gens[3]();
       return M.q({ text: `A drawing of a ${a} m by ${w} m garden uses the scale 1 cm : ${k} m. What is the AREA of the garden on the drawing (cm²)? Give a decimal if needed.`, ans: M.round(a / k * w / k, 4), ph: '1.5', hint: `Find each length on the drawing first: ${a} ÷ ${k} and ${w} ÷ ${k}.`, wrong: [[M.round(a * w / k, 4), `Both lengths shrink by ${k}, so the area shrinks by ${k * k}.`]],
         steps: [`Lengths: ${M.fmt(a / k)} cm and ${M.fmt(w / k)} cm`, `Area: ${M.fmt(a / k)} × ${M.fmt(w / k)} = ${M.fmt(a / k * w / k)} cm²`] }); },
     () => { const s = M.pick([10, 20, 50, 100]), cm = M.ri(3, 9), m = s * cm / 100;

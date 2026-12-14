@@ -11,7 +11,7 @@
       return M.q({ text: `The nth term of a sequence is ${nth(d, c)}. Find term number ${n}.`, ans: d * n + c, ph: '302', hint: `Replace n with ${n}.`, steps: [`${d} × ${n}${c ? (c > 0 ? ' + ' + c : ' − ' + -c) : ''} = ${d * n + c}`] }); },
     () => { const d = M.ri(2, 9), c = M.ri(-5, 9), yes = Math.random() < .5; let N = d * M.ri(10, 40) + c; if (!yes) N += M.ri(1, d - 1);
       return M.q({ text: `The nth term is ${nth(d, c)}. Is ${N} a term in the sequence?`, type: 'choice', choices: ['Yes', 'No'], ans: yes ? 'Yes' : 'No', hint: `Solve ${nth(d, c)} = ${N}. If n is a whole number, it is in the sequence.`,
-        steps: [`${nth(d, c)} = ${N}`, `${d}n = ${N - c}`, `n = ${M.fmt((N - c) / d)} → ${yes ? 'a whole number, so YES' : 'not a whole number, so NO'}`] }); },
+        steps: [`${nth(d, c)} = ${N}`, ...(c ? [`${d}n = ${N - c}`] : []), `n = ${N - c} ÷ ${d} = ${yes ? (N - c) / d : M.round((N - c) / d, 2) + '…'} → ${yes ? 'a whole number, so YES' : 'not a whole number, so NO'}`] }); },
     () => { const d = M.ri(2, 5), c = M.ri(1, 4);
       return M.q({ text: `A pattern has ${d + c}, ${2 * d + c}, ${3 * d + c} dots. How many dots in pattern 20?`, ans: 20 * d + c, ph: '62', hint: `Find the nth term first: + ${d} each time → ${d}n + ?`,
         wrong: [[(d + c) * 20, `The pattern does not just multiply pattern 1 by 20. It adds ${d} each time. Use the nth term ${nth(d, c)}.`]],

@@ -13,7 +13,7 @@
       return M.q({ text: `A circle has a ${useR ? 'radius' : 'diameter'} of ${n} cm. Find its circumference. Use π = 3.14.`, ans: C, ph: '31.4', hint: `C = π × diameter.${useR ? ' The diameter is 2 × radius.' : ''}`,
         custom: chk(C, M.round(Math.PI * d, 2), [[M.round(3.14 * n * n, 2), 'That is the AREA formula. Circumference = π × diameter.'], [useR ? M.round(3.14 * n, 2) : M.round(6.28 * n, 2), useR ? `You used the radius. Double it first: diameter = ${2 * n} cm.` : 'You doubled the diameter. C = π × d, using d as it is.']]),
         steps: [useR ? `d = 2 × ${n} = ${d} cm` : `d = ${d} cm`, `C = 3.14 × ${d} = ${C} cm`] }); },
-    () => { const useR = Math.random() < .6, n = M.ri(2, 12); const r = useR ? n : n * 2, A = M.round(3.14 * r * r, 2);
+    () => { const useR = Math.random() < .6, n = M.ri(2, 12); const r = n, A = M.round(3.14 * r * r, 2);
       return M.q({ text: `A circle has a ${useR ? 'radius' : 'diameter'} of ${useR ? n : n * 2} cm. Find its area. Use π = 3.14.`, ans: A, ph: '78.5', hint: `A = π × r × r.${useR ? '' : ' Halve the diameter to get the radius first.'}`,
         custom: chk(A, M.round(Math.PI * r * r, 2), [[M.round(3.14 * 2 * r, 2), 'That is the circumference. Area = π × r².'], [M.round(3.14 * 4 * r * r, 2), 'You used the diameter. Area uses the RADIUS (half the diameter).'], [M.round(3.14 * r * 2, 2), 'r² means r × r, not r × 2.']]),
         steps: [`r = ${r} cm`, `A = 3.14 × ${r} × ${r} = ${A} cm²`] }); },

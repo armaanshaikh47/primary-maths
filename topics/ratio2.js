@@ -9,7 +9,7 @@
         wrong: [[M.round(cost + (m - n) * 1, 2) === M.round(m * each, 2) ? -1 : M.round(cost + (m - n), 2), 'Proportion works by multiplying, not adding on.']],
         steps: [`1 costs ${M.fmt(cost)} ÷ ${n} = ${M.fmt(each)}`, `${m} cost ${M.fmt(each)} × ${m} = ${M.fmt(m * each)}`] }); },
     () => { const s1 = M.pick([200, 250, 400, 500]), s2 = M.pick([300, 600, 750, 1000]); if (s1 === s2) return gens[2](); const u1 = M.pick([0.5, 0.6, 0.8, 1, 1.2]), u2 = M.round(u1 + M.pick([-0.2, -0.1, 0.1, 0.2]), 2); const p1 = M.round(s1 * u1 / 100, 2), p2 = M.round(s2 * u2 / 100, 2); if (u1 === u2 || u2 <= 0) return gens[2](); const best = u1 < u2 ? 'A' : 'B', [s] = M.money();
-      return M.q({ text: `Best buy? Pack A: ${s1} g for ${s}${p1.toFixed(2)}. Pack B: ${s2} g for ${s}${p2.toFixed(2)}. Type A or B.`, type: 'text', ans: best, ph: 'A', hint: 'Work out the cost of 100 g (or 1 g) for each pack and compare.',
+      return M.q({ text: `Best buy? Pack A: ${s1} g for ${s}${p1.toFixed(2)}. Pack B: ${s2} g for ${s}${p2.toFixed(2)}. Type A or B.`, type: 'text', ans: best, accept: ['Pack ' + best], ph: 'A', hint: 'Work out the cost of 100 g (or 1 g) for each pack and compare.',
         steps: [`A: ${p1.toFixed(2)} ÷ ${s1 / 100} = ${u1.toFixed(2)} per 100 g`, `B: ${p2.toFixed(2)} ÷ ${s2 / 100} = ${u2.toFixed(2)} per 100 g`, `Cheaper per 100 g: ${best}`] }); },
     () => { const t = M.ri(2, 6), d = t * M.ri(4, 12) * 5, t2 = M.ri(2, 9); if (t2 === t) return gens[3](); const rate = d / t;
       return M.q({ text: `A K-pop dance video gets ${d} likes in ${t} minutes. At the same rate, how many likes in ${t2} minutes?`, ans: rate * t2, ph: '150', hint: `Find the likes per minute (the unit rate): ${d} ÷ ${t}.`,

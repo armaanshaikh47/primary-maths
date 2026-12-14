@@ -10,7 +10,7 @@
         hint: `You can only add fractions when the bottoms are the same. Find a common denominator: ${L}.`,
         wrong: [[p => (p.kind === 'frac' && p.n === a + c && p.d === b + d), `You added the tops and added the bottoms. That doesn't work! The bottom number says what size the pieces are. First change both fractions to have the same bottom (${L}), then add only the tops.`]],
         steps: [`Common denominator: ${L}.`, `${M.fr(a, b)} = ${M.fr(a * L / b, L)} and ${M.fr(c, d)} = ${M.fr(c * L / d, L)}.`, `Add the tops: ${a * L / b} + ${c * L / d} = ${n}, so ${M.fr(n, L)}.`, `Simplified: ${M.mixedText(n, L)}.`] }); },
-    () => { const d = M.ri(2, 9), w = M.ri(1, 6), r = M.ri(1, d - 1), n = w * d + r; if (M.gcd(r, d) > 1) return gens[2]();
+    () => { const d = M.ri(2, 9), w = M.ri(1, 6); let r; do { r = M.ri(1, d - 1); } while (M.gcd(r, d) > 1); const n = w * d + r; if (M.gcd(r, d) > 1) return gens[2]();
       return M.q({ text: `Write ${M.fr(n, d)} as a mixed number.`, type: 'mixed', ans: [n, d], ph: '2 1/3',
         hint: `How many whole ${d}s are in ${n}? What is left over?`,
         wrong: [[p => p.kind === 'mixed' && p.w === w && p.n - p.w * p.d !== r, `The whole number ${w} is right! The leftover: ${n} − ${w} × ${d} = ${r}, so the fraction part is ${r}/${d}.`]],

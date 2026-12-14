@@ -1,5 +1,5 @@
 (() => {
-  const sf = (x, n) => { if (!x) return 0; const p = Math.floor(Math.log10(Math.abs(x))) - n + 1; return M.round(Math.round(x / 10 ** p) * 10 ** p, 8); };
+  const sf = (x, n) => { if (!x) return 0; const p = Math.floor(Math.log10(Math.abs(x))) - n + 1, sg = Math.sign(x); return sg * Number(Math.round(Number(Math.abs(x) + 'e' + (-p))) + 'e' + p); };
   const gens = [
     () => { const dp = M.pick([1, 2]), x = M.round(M.ri(100, 99999) / 1000, 3); const r = M.round(x, dp);
       return M.q({ text: `Round ${x} to ${dp} decimal place${dp > 1 ? 's' : ''}.`, ans: r, ph: '3.14', hint: `Look at the digit in decimal place ${dp + 1}. 5 or more → round up.`,
@@ -14,7 +14,7 @@
         wrong: [[M.round(a * b, 2), 'That is the exact answer. An estimate rounds first, so the sum is easy in your head.']],
         steps: [`${M.fmt(a)} ≈ ${A}`, `${M.fmt(b)} ≈ ${B}`, `${A} × ${B} = ${M.round(A * B)}`] }); },
     () => { const c = M.ri(2, 9) * 10 ** M.ri(1, 2) + M.ri(1, 4) * 10 ** 0, u = M.ri(41, 59) / 10;
-      const A = sf(c, 1), B = sf(u, 1);
+      const A = sf(c, 1), B = sf(u, 1); if ((A * 10) % B) return gens[3]();
       return M.q({ text: `Estimate ${c} ÷ ${u} by rounding each number to 1 significant figure.`, ans: M.round(A / B), ph: '50', hint: `${c} ≈ ${A}, ${u} ≈ ${B}.`, steps: [`${c} ≈ ${A}`, `${u} ≈ ${B}`, `${A} ÷ ${B} = ${M.round(A / B)}`] }); },
     () => { const x = M.round(M.ri(1000, 9999) / 100, 2), r = Math.round(x);
       return M.q({ text: `Round ${x} to the nearest whole number.`, ans: r, ph: '12', hint: 'Look at the tenths digit.', wrong: [[Math.trunc(x) === r ? -999 : Math.trunc(x), 'The tenths digit is 5 or more, so round up.']], steps: [`Tenths digit: ${String(x.toFixed(2)).split('.')[1][0]}`, `${x} ≈ ${r}`] }); }
